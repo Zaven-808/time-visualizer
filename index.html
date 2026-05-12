@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>时间可视化工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Daily Atlas</p>
+        <h1>时间可视化工作台</h1>
+      </div>
+      <div class="top-actions" aria-label="日期切换">
+        <button id="previous-day" type="button" title="前一天">‹</button>
+        <label class="date-field">
+          <span>日期</span>
+          <input id="date-picker" type="date" />
+        </label>
+        <button id="next-day" type="button" title="后一天">›</button>
+        <button id="today-button" type="button">今天</button>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <aside class="left-rail" aria-label="活动与汇总">
+        <section class="summary-band" aria-labelledby="summary-title">
+          <div class="section-title">
+            <p class="eyebrow">Today</p>
+            <h2 id="summary-title">当天概览</h2>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <span>总记录</span>
+              <strong id="today-total">0 分钟</strong>
+            </div>
+            <div class="summary-stat">
+              <span>活动数</span>
+              <strong id="today-activities">0</strong>
+            </div>
+            <div class="summary-stat">
+              <span>Todo</span>
+              <strong id="todo-progress">0/0</strong>
+            </div>
+            <div class="summary-stat">
+              <span>最长时段</span>
+              <strong id="longest-block">0 分钟</strong>
+            </div>
+          </div>
+          <div id="daily-insights" class="daily-insights"></div>
+        </section>
+
+        <section class="activity-panel" aria-labelledby="activity-title">
+          <div class="section-title">
+            <p class="eyebrow">Palette</p>
+            <h2 id="activity-title">活动颜色</h2>
+          </div>
+          <div id="activity-list" class="activity-list"></div>
+          <form id="activity-form" class="activity-form">
+            <input id="activity-name" type="text" maxlength="12" placeholder="新增活动" required />
+            <input id="activity-color" type="color" value="#2f6fed" aria-label="活动颜色" />
+            <button type="submit">添加</button>
+          </form>
+        </section>
+
+        <section class="data-panel" aria-labelledby="data-title">
+          <div class="section-title">
+            <p class="eyebrow">Data</p>
+            <h2 id="data-title">数据</h2>
+          </div>
+          <div class="data-actions">
+            <button id="export-data" type="button">导出 JSON</button>
+            <button id="import-data" type="button">导入 JSON</button>
+            <button id="clear-day" type="button">清空当天</button>
+          </div>
+          <input id="import-file" type="file" accept="application/json" hidden />
+        </section>
+      </aside>
+
+      <section class="workspace" aria-label="当天时间轴">
+        <section class="entry-panel" aria-labelledby="entry-title">
+          <div class="section-title">
+            <p class="eyebrow">Log</p>
+            <h2 id="entry-title">记录时段</h2>
+          </div>
+          <form id="block-form" class="block-form">
+            <label>
+              <span>活动</span>
+              <select id="block-activity"></select>
+            </label>
+            <label>
+              <span>标题</span>
+              <input id="block-title" type="text" maxlength="28" placeholder="例如：精读 / 跑步 / 看电影" required />
+            </label>
+            <label>
+              <span>开始</span>
+              <input id="block-start" type="time" value="09:00" required />
+            </label>
+            <label>
+              <span>结束</span>
+              <input id="block-end" type="time" value="10:00" required />
+            </label>
+            <label class="wide-field">
+              <span>备注</span>
+              <input id="block-note" type="text" maxlength="60" placeholder="可留空" />
+            </label>
+            <button type="submit" class="primary">记录</button>
+          </form>
+          <div class="quick-templates" aria-label="快速记录模板">
+            <button type="button" data-template="study">精读 60m</button>
+            <button type="button" data-template="exercise">运动 45m</button>
+            <button type="button" data-template="entertainment">娱乐 90m</button>
+            <button type="button" data-template="rest">休息 30m</button>
+          </div>
+        </section>
+
+        <section class="timeline-panel" aria-labelledby="timeline-title">
+          <div class="timeline-head">
+            <div class="section-title">
+              <p class="eyebrow">Timeline</p>
+              <h2 id="timeline-title">24 小时视图</h2>
+            </div>
+            <div id="timeline-date" class="timeline-date"></div>
+          </div>
+          <div class="timeline-wrap">
+            <div id="timeline-ruler" class="timeline-ruler" aria-hidden="true"></div>
+            <div id="timeline-canvas" class="timeline-canvas" aria-live="polite"></div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="right-rail" aria-label="统计、Todo 与番茄钟">
+        <section class="stats-panel" aria-labelledby="stats-title">
+          <div class="stats-head">
+            <div class="section-title">
+              <p class="eyebrow">Week</p>
+              <h2 id="stats-title">周统计</h2>
+            </div>
+            <div class="week-nav" aria-label="周切换">
+              <button id="previous-week" type="button" title="上一周">‹</button>
+              <button id="this-week" type="button">本周</button>
+              <button id="next-week" type="button" title="下一周">›</button>
+            </div>
+          </div>
+          <div id="week-range" class="week-range"></div>
+          <div id="week-days" class="week-days"></div>
+          <div id="activity-totals" class="activity-totals"></div>
+        </section>
+
+        <section class="todo-panel" aria-labelledby="todo-title">
+          <div class="todo-head">
+            <div class="section-title">
+              <p class="eyebrow">Todo</p>
+              <h2 id="todo-title">当天待办</h2>
+            </div>
+            <button id="copy-yesterday" type="button">复制昨日</button>
+          </div>
+          <form id="todo-form" class="todo-form">
+            <input id="todo-input" type="text" maxlength="40" placeholder="添加一件事" required />
+            <button type="submit">添加</button>
+          </form>
+          <div id="todo-list" class="todo-list"></div>
+        </section>
+
+        <section class="pomodoro-panel" aria-labelledby="pomodoro-title">
+          <div class="section-title">
+            <p class="eyebrow">Focus</p>
+            <h2 id="pomodoro-title">番茄钟</h2>
+          </div>
+          <div class="mode-row" aria-label="番茄钟模式">
+            <button type="button" data-mode="focus">25</button>
+            <button type="button" data-mode="short">5</button>
+            <button type="button" data-mode="long">15</button>
+          </div>
+          <div id="pomodoro-display" class="pomodoro-display">25:00</div>
+          <div class="pomodoro-fields">
+            <label>
+              <span>活动</span>
+              <select id="pomodoro-activity"></select>
+            </label>
+            <label>
+              <span>标题</span>
+              <input id="pomodoro-title-input" type="text" maxlength="28" value="番茄专注" />
+            </label>
+          </div>
+          <div class="timer-controls">
+            <button id="timer-start" type="button" class="primary">开始</button>
+            <button id="timer-pause" type="button">暂停</button>
+            <button id="timer-reset" type="button">重置</button>
+            <button id="timer-log" type="button">记入</button>
+          </div>
+          <p id="timer-status" class="timer-status">准备开始。</p>
+        </section>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
